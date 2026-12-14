@@ -30,6 +30,7 @@
 }
 .schools img {
   object-fit: contain;
+  object-position: right center;
   width: 4rem;
   height: 3rem;
 }
