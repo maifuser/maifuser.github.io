@@ -58,3 +58,13 @@
     margin: auto;
   }
 }
+
+.citation-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+}
+.citation-heading .title {
+  margin: 0;
+}

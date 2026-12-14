@@ -71,8 +71,12 @@
 </div></div></div></div></section>
 <section class="section" id="BibTeX">
   <div class="container is-max-desktop content">
-    <h2 class="title">BibTeX</h2>
-    <pre><code>@misc{maifuser,
+    <div class="citation-heading">
+      <h2 class="title">BibTeX</h2>
+      <button class="button is-small is-rounded" type="button" id="copy-citation" aria-label="Copy BibTeX citation">Copy</button>
+    </div>
+    <p id="copy-status" class="is-sr-only" role="status"></p>
+    <pre><code id="citation">@misc{maifuser,
   title={{MAIFuser}: Safety-Aware Stochastic Multi-Agent Flight Trajectory Prediction Using Diffusion Models},
   author={Yoon, Seokbin and Kim, Kyungmin and Zongo, Alex and Aziz, Arsyi and Lee, Keumjin and Wei, Peng},
   url={https://maifuser.github.io/}
@@ -104,5 +108,6 @@
   </div>
 </footer>
 
+<script src="assets/copy-citation.js"></script>
 </body>
 </html>
