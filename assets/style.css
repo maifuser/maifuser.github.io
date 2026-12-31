@@ -78,10 +78,11 @@
 .project-content .title.is-5 { margin-top: 1.3rem; margin-bottom: .5rem; }
 .project-content .project-figure { margin: 1.5rem 0; }
 .project-content .project-figure img { display: block; max-width: 100%; height: auto; margin: 0 auto .65rem; }
-.project-content.concept-intro { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); align-items: center; gap: 2rem; }
+.project-content.concept-intro { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); align-items: start; gap: 2rem; }
 .project-content .concept-figure { margin: 0; }
 .project-content .concept-figure img { margin: 0; }
-.project-content .concept-summary { margin: 0; text-align: left; font-size: 1.06rem; line-height: 1.65; }
+.project-content .concept-summary { margin: 0; padding-top: .15rem; text-align: left; font-size: 1.06rem; line-height: 1.65; }
+.project-content .concept-summary strong { color: #31569b; }
 .teaser .hero-body { padding-bottom: 1.5rem; }
 .project-content figure figcaption { color: #65717a; text-align: left; font-size: .9rem; line-height: 1.5; font-style: normal; }
 .project-content .math-display { overflow-x: auto; margin: 1rem 0; padding: .5rem .85rem; border: 1px solid #dde3e8; border-radius: 8px; background: #f8fafc; }

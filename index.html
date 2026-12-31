@@ -22,7 +22,7 @@
 
 
 
-  <link rel="stylesheet" href="assets/style.css?v=research-layout-5">
+  <link rel="stylesheet" href="assets/style.css?v=research-layout-6">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
@@ -120,8 +120,8 @@
       <p>MAIFuser models dependencies at two levels: masked multivariate attention (MMA) captures intra-aircraft dependencies, while agent attention (AA) captures inter-aircraft interactions. MMA enables bidirectional exchange between observed and noisy future trajectory tokens during denoising.</p>
 </div>
     <div>
-<h3 class="title is-5">Clean-Trajectory Decoder</h3>
-      <p>A decoder predicts clean future trajectories, from which the conditional velocity field is derived. Adaptive layer normalization conditions each layer on diffusion time and runway assignment.</p>
+<h3 class="title is-5">Velocity Field Decoder</h3>
+      <p>The decoder first predicts clean future trajectories, from which the conditional velocity field is derived.</p>
 </div>
   </div>
 
