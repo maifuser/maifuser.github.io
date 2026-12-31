@@ -1,178 +1,97 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MAIFuser: Diffusion-Based Stochastic Multi-Agent Flight Trajectory Prediction with Safety Guidance</title>
-<meta name="description" content="MAIFuser jointly generates multimodal future trajectories for all aircraft in a terminal-airspace scene and steers sampling toward separation-compliant alternatives at inference time.">
-<meta property="og:title" content="MAIFuser">
-<meta property="og:description" content="Diffusion-based stochastic multi-agent flight trajectory prediction with safety guidance.">
-<meta property="og:image" content="https://maifuser.github.io/static/images/concept.png">
+<meta name="description" content="MAIFuser: Diffusion-Based Stochastic Multi-Agent Flight Trajectory Prediction with Safety Guidance. A research project by George Washington University and Korea Aerospace University.">
 <link rel="canonical" href="https://maifuser.github.io/">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css?family=Google+Sans|Noto+Sans|Castoro|Lato:400,400i,700"
+        rel="stylesheet">
+
+  <link rel="stylesheet" href="./static/css/bulma.min.css">
+
+
+
+  <link rel="stylesheet" href="./static/css/index.css?v=maifuser-content-3">
+  <link rel="icon" href="assets/favicon.svg">
+
+
+  <script defer src="./static/js/fontawesome.all.min.js"></script>
+
+
+
+  <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
   onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)',display:false}]});"></script>
-<style>
-:root {
-  --ink:#1f2328; --muted:#5b6270; --line:#e4e6ea; --soft:#f6f7f9;
-  --coral:#cf5f35; --coral-soft:#fbeee8; --teal:#1e8a74; --teal-soft:#e7f4f0; --blue:#3d6db5;
-  --best:#e3f3e0;
-}
-* { box-sizing:border-box; }
-html { scroll-behavior:smooth; }
-body { margin:0; color:var(--ink); background:#fff;
-  font:17px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
-a { color:var(--blue); text-decoration:none; } a:hover { text-decoration:underline; }
-.wrap { max-width:1080px; margin:0 auto; padding:0 24px; }
-.narrow { max-width:820px; margin:0 auto; }
-section { padding:56px 0; }
-section.alt { background:var(--soft); }
-h2 { font-size:30px; line-height:1.2; margin:0 0 22px; letter-spacing:-.01em; }
-h3 { font-size:21px; margin:40px 0 12px; }
-p { margin:0 0 14px; }
-figure { margin:26px 0 8px; }
-figure img, figure video { width:100%; display:block; border-radius:8px; }
-figcaption { color:var(--muted); font-size:14.5px; line-height:1.55; margin-top:10px; }
-figcaption b { color:var(--ink); }
-
-/* hero */
-header.wrap { padding:64px 24px 34px; text-align:center; }
-.title { font-size:46px; line-height:1.12; font-weight:750; letter-spacing:-.02em; margin:0; }
-.title .brand { color:#31569b; background-image:linear-gradient(105deg,#164780,#4b59a8 55%,#8254a0);
-  background-clip:text; -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
-.subtitle { font-size:25px; line-height:1.35; font-weight:500; color:#3a404a; margin:12px auto 26px; max-width:1000px; }
-.authors { font-size:18px; } .au { white-space:nowrap; } .au a { color:var(--blue); }
-.schools { display:flex; justify-content:center; align-items:center; margin:18px auto 0; }
-.schools a { display:flex; align-items:center; gap:12px; padding:0 22px; color:#414a58; font-size:15.5px; }
-.schools a:hover { text-decoration:none; }
-.schools a + a { border-left:1px solid #dce1e7; }
-.schools img { object-fit:contain; width:52px; height:40px; }
-.affil { color:var(--muted); font-size:15.5px; margin-top:6px; }
-.affil sup, .authors sup { font-size:11px; }
-.links { margin-top:26px; display:flex; gap:12px; justify-content:center; flex-wrap:wrap; }
-.btn { display:inline-flex; align-items:center; gap:8px; padding:10px 20px; border-radius:999px;
-  background:var(--ink); color:#fff; font-weight:600; font-size:15.5px; }
-.btn:hover { text-decoration:none; background:#3a404a; }
-.btn svg, .btn img { width:18px; height:18px; }
-.btn.off { background:#8a9099; cursor:default; }
-.tldr { max-width:860px; margin:34px auto 0; font-size:19px; color:#30353d; }
-.tldr b { color:var(--coral); }
-
-/* stat cards */
-.stats { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-top:34px; }
-.stat { background:#fff; border:1px solid var(--line); border-radius:12px; padding:18px 18px 16px; }
-.stat .num { font-size:32px; font-weight:750; letter-spacing:-.02em; line-height:1.1; }
-.stat .num.c { color:var(--coral); } .stat .num.t { color:var(--teal); }
-.stat .lab { color:var(--muted); font-size:14.5px; line-height:1.45; margin-top:6px; }
-
-/* method */
-.cards { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-top:26px; }
-.card { background:#fff; border:1px solid var(--line); border-radius:12px; padding:18px 20px; }
-.card h4 { margin:0 0 6px; font-size:16.5px; }
-.card p { font-size:15px; line-height:1.55; color:#3a404a; margin:0; }
-.split { display:grid; grid-template-columns:1.05fr 1fr; gap:34px; align-items:center; margin-top:40px; }
-.eq { background:#fff; border:1px solid var(--line); border-radius:12px; padding:6px 16px; margin:14px 0; overflow-x:auto; }
-ol.steps { padding-left:22px; margin:8px 0 0; } ol.steps li { margin-bottom:6px; }
-
-/* tables */
-.tbar { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin:18px 0 10px; }
-.tbar .cap { font-weight:650; }
-.seg { display:inline-flex; border:1px solid var(--line); border-radius:999px; padding:3px; background:#fff; }
-.seg button { border:0; background:none; font:inherit; font-size:14px; font-weight:600; color:var(--muted);
-  padding:5px 14px; border-radius:999px; cursor:pointer; }
-.seg button.on { background:var(--ink); color:#fff; }
-.tscroll { overflow-x:auto; border:1px solid var(--line); border-radius:12px; background:#fff; }
-table.res { border-collapse:collapse; width:100%; font-size:14.5px; font-variant-numeric:tabular-nums; }
-table.res th, table.res td { padding:8px 14px; text-align:right; white-space:nowrap; }
-table.res th { font-weight:650; color:var(--muted); font-size:13px; text-transform:none; border-bottom:1px solid var(--line); background:#fafbfc; }
-table.res .name { text-align:left; }
-table.res tbody tr + tr td { border-top:1px solid #f0f1f3; }
-table.res tr.div td { border-bottom:1px solid #d5d8dd; }
-table.res tr.ours td { background:var(--coral-soft); }
-table.res tr.ours td.name { font-weight:650; }
-table.res tr.sub td.name { padding-left:30px; color:var(--muted); }
-table.res tr.gt td { color:var(--muted); font-style:italic; }
-table.res td.best { font-weight:750; background:var(--best) !important; }
-table.res td.second { text-decoration:underline; text-underline-offset:3px; }
-.tag { display:inline-block; font-size:11.5px; font-weight:600; padding:1px 8px; margin-left:6px; border-radius:999px;
-  background:#eceef1; color:var(--muted); vertical-align:1px; }
-.tag.g { background:var(--teal-soft); color:var(--teal); }
-.tnote { color:var(--muted); font-size:13.5px; margin-top:8px; }
-.two { display:grid; grid-template-columns:1fr 1fr; gap:26px; align-items:start; }
-
-/* videos */
-.vbar { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:14px; }
-.vbar p { margin:0; color:var(--muted); font-size:15px; }
-.vids video { width:100%; display:block; border-radius:10px; border:1px solid var(--line); background:#fff; }
-.yt { position:relative; padding-top:56.25%; border-radius:10px; overflow:hidden; margin-top:30px; background:#000; }
-.yt iframe { position:absolute; inset:0; width:100%; height:100%; border:0; }
-
-.bibhead { display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; }
-.bibhead h2 { margin:0; }
-.copy { border:1px solid var(--line); background:#fff; font:inherit; font-size:13.5px; font-weight:600;
-  padding:5px 14px; border-radius:999px; cursor:pointer; color:var(--ink); }
-.sr { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }
-pre.bib { white-space:pre-wrap; background:#fff; border:1px solid var(--line); border-radius:12px; padding:18px 20px; font-size:13.5px;
-  line-height:1.55; overflow-x:auto; }
-footer { text-align:center; color:var(--muted); font-size:13.5px; padding:30px 0 46px; }
-nav.toc { position:sticky; top:0; z-index:5; background:rgba(255,255,255,.92); backdrop-filter:blur(6px);
-  border-bottom:1px solid var(--line); }
-nav.toc .wrap { display:flex; gap:22px; justify-content:center; padding:10px 24px; font-size:14.5px; font-weight:600; flex-wrap:wrap; }
-nav.toc a { color:var(--muted); }
-nav.toc a.home svg { width:16px; height:16px; vertical-align:-2px; } nav.toc a:hover { color:var(--ink); text-decoration:none; }
-
-@media (max-width:860px) {
-  .title { font-size:34px; } .subtitle { font-size:20px; }
-  .stats { grid-template-columns:repeat(2,1fr); }
-  .schools { flex-direction:column; gap:10px; } .schools a + a { border:0; }
-  .cards, .split, .two, .vids { grid-template-columns:1fr; }
-}
-</style>
 </head>
 <body>
 
-<header class="wrap">
-  <h1 class="title"><span class="brand">MAIFuser</span></h1>
-  <div class="subtitle">Diffusion-Based Stochastic Multi-Agent Flight Trajectory Prediction with Safety Guidance</div>
-  <div class="authors"><span class="au"><a href="https://scholar.google.com/citations?user=tcjmyp4AAAAJ">Seokbin Yoon</a><sup>1</sup></span>,&ensp;<span class="au"><a href="https://scholar.google.com/citations?user=ldIJyuMAAAAJ">Kyungmin Kim</a><sup>2</sup></span>,&ensp;<span class="au"><a href="https://scholar.google.com/citations?user=mqlbZecAAAAJ">Alex Zongo</a><sup>1</sup></span>,&ensp;<span class="au"><a href="https://scholar.google.com/citations?user=L82yG80AAAAJ">Arsyi Aziz</a><sup>1</sup></span>,&ensp;<span class="au"><a href="https://scholar.google.com/citations?user=MJlQCN0AAAAJ&amp;hl=en">Taejung Kwon</a><sup>2</sup></span>,&ensp;<span class="au"><a href="https://scholar.google.com/citations?user=GO7fwgEAAAAJ">Keumjin Lee</a><sup>2</sup></span>,&ensp;<span class="au"><a href="https://scholar.google.com/citations?user=1cfltHsAAAAJ">Peng Wei</a><sup>1</sup></span></div>
-  <div class="schools">
-    <a href="https://www.gwu.edu/"><img src="assets/gwu.png" alt=""><span><sup>1</sup>George Washington University</span></a>
-    <a href="https://kau.ac.kr/english/index/main.php"><img src="assets/kau-emblem.svg" alt=""><span><sup>2</sup>Korea Aerospace University</span></a>
+<nav class="navbar" role="navigation" aria-label="main navigation">
+  <div class="navbar-brand">
+    <a href="https://seokbinyoon96.github.io/" class="navbar-burger" aria-label="Homepage"><i class="fas fa-home"></i>
+      
+      
+      
+    </a>
   </div>
-  <div class="links">
-    <span class="btn off" aria-disabled="true"><svg viewBox="0 0 24 24"><path d="M6 2h9l5 5v15H6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M14 2v6h6M9 13h8M9 17h8" fill="none" stroke="currentColor" stroke-width="2"/></svg>Paper (coming soon)</span>
-    <span class="btn off" aria-disabled="true"><img src="assets/arxiv.svg" alt="">arXiv (coming soon)</span>
-    <a class="btn" href="https://github.com/seokbinyoon96/MAIFuser"><svg viewBox="0 0 24 24"><path d="M12 .5a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2.2c-3.3.7-4-1.4-4-1.4-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.7-.3-5.5-1.3-5.5-6 0-1.2.5-2.3 1.2-3.1-.1-.4-.5-1.6.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17.3 4.7 18.3 5 18.3 5c.6 1.6.2 2.8.1 3.2.8.8 1.2 1.9 1.2 3.1 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .5z" fill="currentColor"/></svg>Code</a>
-    <a class="btn" href="https://youtu.be/UbwJKM7ex6s"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9l5 3-5 3z" fill="currentColor"/></svg>Video</a>
+  <div class="navbar-menu">
+    <div class="navbar-start" style="flex-grow: 1; justify-content: center;">
+      <a class="navbar-item" href="https://seokbinyoon96.github.io/" aria-label="Homepage">
+        <span class="icon">
+          <i class="fas fa-home"></i>
+        </span>
+      </a>
+    </div>
   </div>
-  <figure class="narrow" style="max-width:760px;margin-top:40px">
-    <img src="static/images/concept.png" alt="Conventional prediction versus MAIFuser">
-  </figure>
-  <p class="tldr"><b>TL;DR</b>&ensp;MAIFuser predicts the joint, multimodal future of every aircraft in a terminal-airspace scene.
-  Without retraining, the same model can also be steered at inference time toward <i>separation-compliant</i> alternative
-  futures, so it helps controllers both anticipate conflicts and explore safe ways out.</p>
-</header>
+</nav>
 
-<nav class="toc"><div class="wrap">
-  <a class="home" href="https://seokbinyoon96.github.io/" aria-label="Homepage"><svg viewBox="0 0 24 24"><path d="M3 11 12 3l9 8v10h-6v-6H9v6H3z" fill="currentColor"/></svg></a>
-  <a href="#abstract">Abstract</a><a href="#method">Method</a><a href="#results">Results</a>
-  <a href="#guidance">Safety guidance</a><a href="#attention">Attention</a><a href="#videos">Videos</a><a href="#bibtex">BibTeX</a>
-</div></nav>
-
-<section class="alt"><div class="wrap">
-  <div class="stats">
-    <div class="stat"><div class="num c">&minus;17.5%</div><div class="lab">horizontal error (MAE) vs. the best of eight baselines</div></div>
-    <div class="stat"><div class="num t">99.76%</div><div class="lab">of predicted scenes separation-compliant with safety guidance</div></div>
-    <div class="stat"><div class="num">+0.43%</div><div class="lab">horizontal error (MAE) cost of safety guidance</div></div>
-    <div class="stat"><div class="num">0.67&nbsp;s</div><div class="lab">per scene for 20 guided samples on one GPU</div></div>
+<section class="hero">
+  <div class="hero-body">
+    <div class="container is-max-desktop">
+      <div class="columns is-centered">
+        <div class="column has-text-centered">
+          <h1 class="title is-1 publication-title"><span class="title-line"><span class="project-name">MAIFuser</span>: Diffusion-Based Stochastic</span>
+            <span class="title-line">Multi-Agent Flight Trajectory Prediction</span>
+            <span class="title-line">with Safety Guidance</span></h1>
+<div class="is-size-5 publication-authors">
+<span class="author-block"><a href="https://scholar.google.com/citations?user=tcjmyp4AAAAJ">Seokbin Yoon</a><sup>1</sup>,</span>
+<span class="author-block"><a href="https://scholar.google.com/citations?user=ldIJyuMAAAAJ">Kyungmin Kim</a><sup>2</sup>,</span>
+<span class="author-block"><a href="https://scholar.google.com/citations?user=mqlbZecAAAAJ">Alex Zongo</a><sup>1</sup>,</span>
+<span class="author-block"><a href="https://scholar.google.com/citations?user=L82yG80AAAAJ">Arsyi Aziz</a><sup>1</sup>,</span>
+<span class="author-block"><a href="https://scholar.google.com/citations?user=MJlQCN0AAAAJ&amp;hl=en">Taejung Kwon</a><sup>2</sup>,</span>
+<span class="author-block"><a href="https://scholar.google.com/citations?user=GO7fwgEAAAAJ">Keumjin Lee</a><sup>2</sup>,</span>
+<span class="author-block"><a href="https://scholar.google.com/citations?user=1cfltHsAAAAJ">Peng Wei</a><sup>1</sup></span></div>
+<div class="is-size-5 publication-authors schools">
+  <a href="https://www.gwu.edu/"><img src="assets/gwu.png" alt=""><span><sup>1</sup>George Washington University</span></a>
+  <a href="https://kau.ac.kr/english/index/main.php"><img src="assets/kau-emblem.svg" alt=""><span><sup>2</sup>Korea Aerospace University</span></a>
+</div>
+<div class="column has-text-centered"><div class="publication-links">
+  <span class="link-block"><button disabled class="button is-normal is-rounded is-dark"><span class="icon"><i class="fas fa-file-pdf"></i></span><span>Paper (coming soon)</span></button></span>
+  <span class="link-block"><button type="button" disabled class="button is-normal is-rounded is-dark"><span class="icon" aria-hidden="true"><img src="assets/arxiv.svg" width="16" height="16" alt=""></span><span>arXiv (coming soon)</span></button></span>
+  <span class="link-block"><a href="https://github.com/seokbinyoon96/MAIFuser" class="external-link button is-normal is-rounded is-dark"><span class="icon"><i class="fab fa-github"></i></span><span>Code</span></a></span>
+  <span class="link-block"><a href="https://youtu.be/UbwJKM7ex6s" class="external-link button is-normal is-rounded is-dark"><span class="icon"><i class="fab fa-youtube"></i></span><span>Video</span></a></span>
+</div></div>
+</div></div></div></div></section>
+<section class="hero teaser">
+  <div class="hero-body">
+    <div class="container is-max-desktop">
+      <div class="content project-content has-text-centered">
+        <figure class="project-figure concept-figure">
+          <img src="static/images/concept.png" alt="Conventional prediction versus MAIFuser">
+        </figure>
+        <p class="has-text-justified"><strong>TL;DR:</strong> MAIFuser combines stochastic multi-agent flight trajectory prediction with inference-time safety guidance in terminal airspace. By jointly modeling multimodal future trajectories, the same trained model can help air traffic controllers anticipate potential conflicts and explore alternative future traffic scenarios that favor safe separation, without retraining.</p>
+      </div>
+    </div>
   </div>
-</div></section>
+</section>
 
-<section id="abstract"><div class="wrap narrow">
-  <h2>Abstract</h2>
-  <p>Air traffic evolution is distributionally multimodal because inter-aircraft interactions and tactical control decisions
+<section id="abstract" class="section"><div class="container is-max-desktop content project-content">
+  <h2 class="title is-3 has-text-centered">Abstract</h2>
+  <p class="has-text-justified">Air traffic evolution is distributionally multimodal because inter-aircraft interactions and tactical control decisions
   can lead to multiple plausible futures from the same observed traffic conditions. Capturing this multimodality is essential
   for informed decision-making by air traffic controllers. Beyond anticipating potential conflicts, the learned distribution of
   future trajectories can be used to explore alternative traffic scenarios that favor safe separation. We introduce MAIFuser,
@@ -184,33 +103,41 @@ nav.toc a.home svg { width:16px; height:16px; vertical-align:-2px; } nav.toc a:h
   minimal loss of prediction accuracy.</p>
 </div></section>
 
-<section id="method" class="alt"><div class="wrap">
-  <h2>Method</h2>
-  <p class="narrow" style="margin:0">MAIFuser learns the joint conditional distribution of future traffic scenes with conditional flow matching,
+
+
+<section id="method" class="section"><div class="container is-max-desktop content project-content">
+  <h2 class="title is-3 has-text-centered">Method</h2>
+  <p>MAIFuser learns the joint conditional distribution of future traffic scenes with conditional flow matching,
   built on the Multi-Agent Inverted Transformer (MAIFormer). Future trajectories are generated by integrating the learned
   velocity field from Gaussian noise, with optional safety guidance inside the denoising loop.</p>
-  <figure><img src="static/images/overview.png" alt="MAIFuser overview">
+  <figure class="project-figure"><img src="static/images/overview.png" alt="MAIFuser overview" loading="lazy">
     <figcaption><b>Overview.</b> MAIFuser learns a velocity field conditioned on diffusion time and assigned runways (left).
     Future trajectories are generated through ODE integration with safety guidance incorporated into the denoising process (right).</figcaption>
   </figure>
-  <div class="cards">
-    <div class="card"><h4>Air traffic scene tokenization</h4>
+  <div class="method-details">
+    <div>
+<h3 class="title is-5">Air Traffic Scene Tokenization</h3>
       <p>Each aircraft is represented by a learnable agent token and inverted variate tokens that encode its observed and noisy
-      future latitude, longitude, and altitude. Futures are displacements from each aircraft&rsquo;s last observed position.</p></div>
-    <div class="card"><h4>Hierarchical, bidirectional attention</h4>
+      future latitude, longitude, and altitude. Futures are displacements from each aircraft’s last observed position.</p>
+</div>
+    <div>
+<h3 class="title is-5">Hierarchical, Bidirectional Attention</h3>
       <p>Masked multivariate attention exchanges information between observed and noisy future tokens within each aircraft, so
-      observed representations are refined as futures evolve. Agent attention models inter-aircraft interactions.</p></div>
-    <div class="card"><h4>Clean-trajectory decoder</h4>
+      observed representations are refined as futures evolve. Agent attention models inter-aircraft interactions.</p>
+</div>
+    <div>
+<h3 class="title is-5">Clean-Trajectory Decoder</h3>
       <p>The decoder predicts the clean future scene, from which the flow velocity is derived. Every layer is conditioned on the
-      diffusion time and the assigned runway through adaptive layer normalization.</p></div>
+      diffusion time and the assigned runway through adaptive layer normalization.</p>
+</div>
   </div>
 
-  <div class="split" id="guidance-method">
+  <div id="guidance-method">
     <div>
-      <h3 style="margin-top:0">Inference-time safety guidance</h3>
+      <h3 class="title is-4">Inference-Time Safety Guidance</h3>
       <p>Separation requirements enter through a differentiable energy that is positive only when both the horizontal
       (\(D_\text{hor}=3\) NM) and vertical (\(D_\text{ver}=1{,}000\) ft) minima are violated:</p>
-      <div class="eq">$$E_{ij}(s)=\Big[\max\!\Big(0,1-\tfrac{d^\text{hor}_{ij}(s)}{D_\text{hor}}\Big)\Big]^2\Big[\max\!\Big(0,1-\tfrac{d^\text{ver}_{ij}(s)}{D_\text{ver}}\Big)\Big]^2$$</div>
+      <div class="math-display">$$E_{ij}(s)=\Big[\max\!\Big(0,1-\tfrac{d^\text{hor}_{ij}(s)}{D_\text{hor}}\Big)\Big]^2\Big[\max\!\Big(0,1-\tfrac{d^\text{ver}_{ij}(s)}{D_\text{ver}}\Big)\Big]^2$$</div>
       <p>At each guided ODE step, MAIFuser</p>
       <ol class="steps">
         <li>predicts the clean traffic scene \(\widehat{\mathbf Y}_1\),</li>
@@ -221,123 +148,582 @@ nav.toc a.home svg { width:16px; height:16px; vertical-align:-2px; } nav.toc a:h
       </ol>
       <p style="margin-top:12px">The trained model is unchanged; guidance only modifies sampling.</p>
     </div>
-    <figure style="margin:0"><img src="static/images/guidance_example.png" alt="Safety guidance step">
+    <figure class="project-figure"><img src="static/images/guidance_example.png" alt="Safety guidance step" loading="lazy">
       <figcaption>One guided denoising step: (1) predict, (2) gradient of the separation energy, (3) guide, (4) Euler update.</figcaption>
     </figure>
   </div>
 </div></section>
 
-<section id="results"><div class="wrap">
-  <h2>Prediction performance</h2>
-  <p>We evaluate on real-world arrivals within 50&nbsp;NM of JFK from January to December 2025 (160,576 multi-agent scenes;
-  2-min observation and 2-min prediction at 6-s intervals; test set November&ndash;December). MAIFuser outperforms all eight
-  single-agent, multi-agent, and diffusion-based baselines in all four MAE components, and safety guidance changes them by
-  less than 1%.</p>
 
-  <div class="tbar"><span class="cap">Point prediction (scene-level medoid of 20 samples)</span>
-    <div class="seg" role="tablist"><button class="on" data-stat="MAE">MAE</button><button data-stat="RMSE">RMSE</button><button data-stat="P95">P95</button></div></div>
-  <div class="tscroll"><div class="tview" data-stat="MAE"><table class="res "><thead><tr><th class="name">Model</th><th>HE (NM)</th><th>ATE (NM)</th><th>CTE (NM)</th><th>VE (ft)</th></tr></thead><tbody><tr><td class="name">Transformer</td><td>0.4836</td><td>0.2486</td><td>0.3608</td><td>187.9</td></tr><tr><td class="name">FlightBERT++</td><td>0.4717</td><td>0.2364</td><td>0.3609</td><td>189.0</td></tr><tr><td class="name">Social-LSTM</td><td>0.6749</td><td>0.3549</td><td>0.4915</td><td>277.9</td></tr><tr><td class="name">Social-STGCNN</td><td>0.6710</td><td>0.3383</td><td>0.5186</td><td>303.5</td></tr><tr><td class="name">AgentFormer</td><td>0.4504</td><td>0.2149</td><td>0.3503</td><td>221.3</td></tr><tr><td class="name">MAIFormer</td><td>0.4608</td><td>0.2620</td><td>0.3247</td><td>192.4</td></tr><tr><td class="name">MID</td><td>0.5485</td><td>0.2744</td><td>0.4206</td><td>326.0</td></tr><tr><td class="name">MotionDiffuser <span class="tag">w/o guidance</span></td><td>0.4479</td><td>0.2184</td><td>0.3438</td><td>220.0</td></tr><tr class="div"><td class="name">MotionDiffuser <span class="tag g">w/ guidance</span></td><td>0.4485</td><td>0.2192</td><td>0.3437</td><td>220.6</td></tr><tr class="ours"><td class="name">MAIFuser <span class="tag">w/o guidance</span></td><td class="best">0.3694</td><td class="best">0.1805</td><td class="best">0.2792</td><td class="best">173.3</td></tr><tr class="ours"><td class="name">MAIFuser <span class="tag g">w/ guidance</span></td><td class="second">0.3710</td><td class="second">0.1820</td><td class="second">0.2798</td><td class="second">173.8</td></tr></tbody></table></div><div class="tview" data-stat="RMSE" hidden><table class="res "><thead><tr><th class="name">Model</th><th>HE (NM)</th><th>ATE (NM)</th><th>CTE (NM)</th><th>VE (ft)</th></tr></thead><tbody><tr><td class="name">Transformer</td><td>0.8171</td><td>0.4449</td><td>0.6854</td><td class="second">311.3</td></tr><tr><td class="name">FlightBERT++</td><td>0.8315</td><td>0.4351</td><td>0.7085</td><td>338.8</td></tr><tr><td class="name">Social-LSTM</td><td>1.0803</td><td>0.6141</td><td>0.8888</td><td>451.3</td></tr><tr><td class="name">Social-STGCNN</td><td>1.1657</td><td>0.6787</td><td>0.9478</td><td>463.2</td></tr><tr><td class="name">AgentFormer</td><td>0.7815</td><td>0.4146</td><td>0.6624</td><td>352.9</td></tr><tr><td class="name">MAIFormer</td><td>0.7355</td><td>0.4315</td><td class="best">0.5956</td><td class="best">307.8</td></tr><tr><td class="name">MID</td><td>0.9835</td><td>0.5507</td><td>0.8148</td><td>545.4</td></tr><tr><td class="name">MotionDiffuser <span class="tag">w/o guidance</span></td><td>0.7713</td><td>0.4023</td><td>0.6580</td><td>373.9</td></tr><tr class="div"><td class="name">MotionDiffuser <span class="tag g">w/ guidance</span></td><td>0.7707</td><td>0.4027</td><td>0.6572</td><td>374.1</td></tr><tr class="ours"><td class="name">MAIFuser <span class="tag">w/o guidance</span></td><td class="best">0.6953</td><td class="best">0.3554</td><td class="second">0.5976</td><td>314.5</td></tr><tr class="ours"><td class="name">MAIFuser <span class="tag g">w/ guidance</span></td><td class="second">0.6968</td><td class="second">0.3578</td><td>0.5979</td><td>314.8</td></tr></tbody></table></div><div class="tview" data-stat="P95" hidden><table class="res "><thead><tr><th class="name">Model</th><th>HE (NM)</th><th>ATE (NM)</th><th>CTE (NM)</th><th>VE (ft)</th></tr></thead><tbody><tr><td class="name">Transformer</td><td>1.7441</td><td>0.8582</td><td>1.5190</td><td class="second">686.0</td></tr><tr><td class="name">FlightBERT++</td><td>1.7797</td><td>0.8074</td><td>1.5775</td><td>795.0</td></tr><tr><td class="name">Social-LSTM</td><td>2.2437</td><td>1.1610</td><td>1.9391</td><td>983.5</td></tr><tr><td class="name">Social-STGCNN</td><td>2.5077</td><td>1.2488</td><td>2.1135</td><td>1011.4</td></tr><tr><td class="name">AgentFormer</td><td>1.6619</td><td>0.7489</td><td>1.4729</td><td>769.9</td></tr><tr><td class="name">MAIFormer</td><td>1.4996</td><td>0.8044</td><td class="best">1.2844</td><td class="best">669.1</td></tr><tr><td class="name">MID</td><td>2.2066</td><td>1.0398</td><td>1.9039</td><td>1194.1</td></tr><tr><td class="name">MotionDiffuser <span class="tag">w/o guidance</span></td><td>1.6379</td><td>0.7619</td><td>1.4524</td><td>840.3</td></tr><tr class="div"><td class="name">MotionDiffuser <span class="tag g">w/ guidance</span></td><td>1.6347</td><td>0.7642</td><td>1.4495</td><td>839.9</td></tr><tr class="ours"><td class="name">MAIFuser <span class="tag">w/o guidance</span></td><td class="best">1.4620</td><td class="best">0.6448</td><td class="second">1.3102</td><td>728.3</td></tr><tr class="ours"><td class="name">MAIFuser <span class="tag g">w/ guidance</span></td><td class="second">1.4668</td><td class="second">0.6514</td><td>1.3109</td><td>728.5</td></tr></tbody></table></div></div>
-  <div class="tnote">HE: horizontal, ATE: along-track, CTE: cross-track, VE: vertical error. <b>Bold, shaded</b>: best; <u>underlined</u>: second best.</div>
 
-  <figure><img src="static/images/pred_results.png" alt="Prediction examples">
+<section id="results" class="section"><div class="container is-max-desktop content project-content">
+  <h2 class="title is-3 has-text-centered">Prediction Performance</h2>
+  <p>We evaluate on real-world arrivals within 50 NM of JFK from January to December 2025 (160,576 multi-agent scenes; 2-min observation and 2-min prediction at 6-s intervals; test set November–December). MAIFuser outperforms eight single-agent, multi-agent, and diffusion-based baselines in all four MAE components. Safety guidance increases each MAE component by less than 1%.</p>
+
+  <div class="metric-toolbar">
+<span class="cap">Point Prediction (Scene-Level Medoid of 20 Samples)</span>
+    <div class="buttons has-addons metric-tabs" role="tablist">
+<button class="button is-small is-link is-selected" data-stat="MAE" type="button" aria-pressed="true">MAE</button><button data-stat="RMSE" class="button is-small" type="button" aria-pressed="false">RMSE</button><button data-stat="P95" class="button is-small" type="button" aria-pressed="false">P95</button>
+</div>
+</div>
+  <div class="results-table-wrap">
+<div class="tview" data-stat="MAE"><table class="results-table">
+<thead><tr>
+<th class="name">Model</th>
+<th>HE (NM)</th>
+<th>ATE (NM)</th>
+<th>CTE (NM)</th>
+<th>VE (ft)</th>
+</tr></thead>
+<tbody>
+<tr>
+<td class="name">Transformer</td>
+<td>0.4836</td>
+<td>0.2486</td>
+<td>0.3608</td>
+<td>187.9</td>
+</tr>
+<tr>
+<td class="name">FlightBERT++</td>
+<td>0.4717</td>
+<td>0.2364</td>
+<td>0.3609</td>
+<td>189.0</td>
+</tr>
+<tr>
+<td class="name">Social-LSTM</td>
+<td>0.6749</td>
+<td>0.3549</td>
+<td>0.4915</td>
+<td>277.9</td>
+</tr>
+<tr>
+<td class="name">Social-STGCNN</td>
+<td>0.6710</td>
+<td>0.3383</td>
+<td>0.5186</td>
+<td>303.5</td>
+</tr>
+<tr>
+<td class="name">AgentFormer</td>
+<td>0.4504</td>
+<td>0.2149</td>
+<td>0.3503</td>
+<td>221.3</td>
+</tr>
+<tr>
+<td class="name">MAIFormer</td>
+<td>0.4608</td>
+<td>0.2620</td>
+<td>0.3247</td>
+<td>192.4</td>
+</tr>
+<tr>
+<td class="name">MID</td>
+<td>0.5485</td>
+<td>0.2744</td>
+<td>0.4206</td>
+<td>326.0</td>
+</tr>
+<tr>
+<td class="name">MotionDiffuser <span class="guidance-label">w/o guidance</span>
+</td>
+<td>0.4479</td>
+<td>0.2184</td>
+<td>0.3438</td>
+<td>220.0</td>
+</tr>
+<tr class="div">
+<td class="name">MotionDiffuser <span class="guidance-label">w/ guidance</span>
+</td>
+<td>0.4485</td>
+<td>0.2192</td>
+<td>0.3437</td>
+<td>220.6</td>
+</tr>
+<tr class="ours">
+<td class="name">MAIFuser <span class="guidance-label">w/o guidance</span>
+</td>
+<td class="best">0.3694</td>
+<td class="best">0.1805</td>
+<td class="best">0.2792</td>
+<td class="best">173.3</td>
+</tr>
+<tr class="ours">
+<td class="name">MAIFuser <span class="guidance-label">w/ guidance</span>
+</td>
+<td class="second">0.3710</td>
+<td class="second">0.1820</td>
+<td class="second">0.2798</td>
+<td class="second">173.8</td>
+</tr>
+</tbody>
+</table></div>
+<div class="tview" data-stat="RMSE" hidden><table class="results-table">
+<thead><tr>
+<th class="name">Model</th>
+<th>HE (NM)</th>
+<th>ATE (NM)</th>
+<th>CTE (NM)</th>
+<th>VE (ft)</th>
+</tr></thead>
+<tbody>
+<tr>
+<td class="name">Transformer</td>
+<td>0.8171</td>
+<td>0.4449</td>
+<td>0.6854</td>
+<td class="second">311.3</td>
+</tr>
+<tr>
+<td class="name">FlightBERT++</td>
+<td>0.8315</td>
+<td>0.4351</td>
+<td>0.7085</td>
+<td>338.8</td>
+</tr>
+<tr>
+<td class="name">Social-LSTM</td>
+<td>1.0803</td>
+<td>0.6141</td>
+<td>0.8888</td>
+<td>451.3</td>
+</tr>
+<tr>
+<td class="name">Social-STGCNN</td>
+<td>1.1657</td>
+<td>0.6787</td>
+<td>0.9478</td>
+<td>463.2</td>
+</tr>
+<tr>
+<td class="name">AgentFormer</td>
+<td>0.7815</td>
+<td>0.4146</td>
+<td>0.6624</td>
+<td>352.9</td>
+</tr>
+<tr>
+<td class="name">MAIFormer</td>
+<td>0.7355</td>
+<td>0.4315</td>
+<td class="best">0.5956</td>
+<td class="best">307.8</td>
+</tr>
+<tr>
+<td class="name">MID</td>
+<td>0.9835</td>
+<td>0.5507</td>
+<td>0.8148</td>
+<td>545.4</td>
+</tr>
+<tr>
+<td class="name">MotionDiffuser <span class="guidance-label">w/o guidance</span>
+</td>
+<td>0.7713</td>
+<td>0.4023</td>
+<td>0.6580</td>
+<td>373.9</td>
+</tr>
+<tr class="div">
+<td class="name">MotionDiffuser <span class="guidance-label">w/ guidance</span>
+</td>
+<td>0.7707</td>
+<td>0.4027</td>
+<td>0.6572</td>
+<td>374.1</td>
+</tr>
+<tr class="ours">
+<td class="name">MAIFuser <span class="guidance-label">w/o guidance</span>
+</td>
+<td class="best">0.6953</td>
+<td class="best">0.3554</td>
+<td class="second">0.5976</td>
+<td>314.5</td>
+</tr>
+<tr class="ours">
+<td class="name">MAIFuser <span class="guidance-label">w/ guidance</span>
+</td>
+<td class="second">0.6968</td>
+<td class="second">0.3578</td>
+<td>0.5979</td>
+<td>314.8</td>
+</tr>
+</tbody>
+</table></div>
+<div class="tview" data-stat="P95" hidden><table class="results-table">
+<thead><tr>
+<th class="name">Model</th>
+<th>HE (NM)</th>
+<th>ATE (NM)</th>
+<th>CTE (NM)</th>
+<th>VE (ft)</th>
+</tr></thead>
+<tbody>
+<tr>
+<td class="name">Transformer</td>
+<td>1.7441</td>
+<td>0.8582</td>
+<td>1.5190</td>
+<td class="second">686.0</td>
+</tr>
+<tr>
+<td class="name">FlightBERT++</td>
+<td>1.7797</td>
+<td>0.8074</td>
+<td>1.5775</td>
+<td>795.0</td>
+</tr>
+<tr>
+<td class="name">Social-LSTM</td>
+<td>2.2437</td>
+<td>1.1610</td>
+<td>1.9391</td>
+<td>983.5</td>
+</tr>
+<tr>
+<td class="name">Social-STGCNN</td>
+<td>2.5077</td>
+<td>1.2488</td>
+<td>2.1135</td>
+<td>1011.4</td>
+</tr>
+<tr>
+<td class="name">AgentFormer</td>
+<td>1.6619</td>
+<td>0.7489</td>
+<td>1.4729</td>
+<td>769.9</td>
+</tr>
+<tr>
+<td class="name">MAIFormer</td>
+<td>1.4996</td>
+<td>0.8044</td>
+<td class="best">1.2844</td>
+<td class="best">669.1</td>
+</tr>
+<tr>
+<td class="name">MID</td>
+<td>2.2066</td>
+<td>1.0398</td>
+<td>1.9039</td>
+<td>1194.1</td>
+</tr>
+<tr>
+<td class="name">MotionDiffuser <span class="guidance-label">w/o guidance</span>
+</td>
+<td>1.6379</td>
+<td>0.7619</td>
+<td>1.4524</td>
+<td>840.3</td>
+</tr>
+<tr class="div">
+<td class="name">MotionDiffuser <span class="guidance-label">w/ guidance</span>
+</td>
+<td>1.6347</td>
+<td>0.7642</td>
+<td>1.4495</td>
+<td>839.9</td>
+</tr>
+<tr class="ours">
+<td class="name">MAIFuser <span class="guidance-label">w/o guidance</span>
+</td>
+<td class="best">1.4620</td>
+<td class="best">0.6448</td>
+<td class="second">1.3102</td>
+<td>728.3</td>
+</tr>
+<tr class="ours">
+<td class="name">MAIFuser <span class="guidance-label">w/ guidance</span>
+</td>
+<td class="second">1.4668</td>
+<td class="second">0.6514</td>
+<td>1.3109</td>
+<td>728.5</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+  <div class="metric-note">HE: horizontal, ATE: along-track, CTE: cross-track, VE: vertical error. <b>Bold, shaded</b>: best; <u>underlined</u>: second best.</div>
+
+  <figure class="project-figure"><img src="static/images/pred_results.png" alt="Prediction examples" loading="lazy">
     <figcaption><b>Predictions in two JFK arrival scenes</b> under runway configurations 22L/22R (a) and 31L/31R (b).
     Each panel reports the 3D MAE over the aircraft in the enlarged region; for stochastic models, the medoid is highlighted
     among 20 samples. MAIFuser captures variations in turn timing while closely following the recorded trajectories.</figcaption>
   </figure>
 
-  <h3>Multimodal prediction</h3>
+  <h3 class="title is-4">Multimodal Prediction</h3>
   <p>Joint metrics evaluate the best-matching scene among 20 samples; the energy score evaluates the whole predictive
   distribution. MAIFuser reduces minJADE@20 and minJFDE@20 by 16.4% and 10.1% relative to the best stochastic baseline.</p>
-  <div class="tscroll" style="max-width:820px"><table class="res "><thead><tr><th class="name">Model</th><th>minJADE@20 (NM)</th><th>minJFDE@20 (NM)</th><th>Energy score (NM)</th></tr></thead><tbody><tr><td class="name">Social-LSTM</td><td>0.6386</td><td>0.7159</td><td>0.5313</td></tr><tr><td class="name">Social-STGCNN</td><td>0.5629</td><td>1.2118</td><td>0.8334</td></tr><tr><td class="name">AgentFormer</td><td>0.3575</td><td>0.6847</td><td>0.5268</td></tr><tr><td class="name">MID</td><td>0.3698</td><td>0.7732</td><td>0.5472</td></tr><tr><td class="name">MotionDiffuser <span class="tag">w/o guidance</span></td><td>0.3211</td><td>0.5816</td><td>0.4478</td></tr><tr class="div"><td class="name">MotionDiffuser <span class="tag g">w/ guidance</span></td><td>0.3224</td><td>0.5825</td><td>0.4474</td></tr><tr class="ours"><td class="name">MAIFuser <span class="tag">w/o guidance</span></td><td class="best">0.2684</td><td class="best">0.5228</td><td class="best">0.4387</td></tr><tr class="ours"><td class="name">MAIFuser <span class="tag g">w/ guidance</span></td><td class="second">0.2700</td><td class="second">0.5250</td><td class="second">0.4397</td></tr></tbody></table></div>
+  <div class="results-table-wrap"><table class="results-table">
+<thead><tr>
+<th class="name">Model</th>
+<th>minJADE@20 (NM)</th>
+<th>minJFDE@20 (NM)</th>
+<th>Energy score (NM)</th>
+</tr></thead>
+<tbody>
+<tr>
+<td class="name">Social-LSTM</td>
+<td>0.6386</td>
+<td>0.7159</td>
+<td>0.5313</td>
+</tr>
+<tr>
+<td class="name">Social-STGCNN</td>
+<td>0.5629</td>
+<td>1.2118</td>
+<td>0.8334</td>
+</tr>
+<tr>
+<td class="name">AgentFormer</td>
+<td>0.3575</td>
+<td>0.6847</td>
+<td>0.5268</td>
+</tr>
+<tr>
+<td class="name">MID</td>
+<td>0.3698</td>
+<td>0.7732</td>
+<td>0.5472</td>
+</tr>
+<tr>
+<td class="name">MotionDiffuser <span class="guidance-label">w/o guidance</span>
+</td>
+<td>0.3211</td>
+<td>0.5816</td>
+<td>0.4478</td>
+</tr>
+<tr class="div">
+<td class="name">MotionDiffuser <span class="guidance-label">w/ guidance</span>
+</td>
+<td>0.3224</td>
+<td>0.5825</td>
+<td>0.4474</td>
+</tr>
+<tr class="ours">
+<td class="name">MAIFuser <span class="guidance-label">w/o guidance</span>
+</td>
+<td class="best">0.2684</td>
+<td class="best">0.5228</td>
+<td class="best">0.4387</td>
+</tr>
+<tr class="ours">
+<td class="name">MAIFuser <span class="guidance-label">w/ guidance</span>
+</td>
+<td class="second">0.2700</td>
+<td class="second">0.5250</td>
+<td class="second">0.4397</td>
+</tr>
+</tbody>
+</table></div>
 </div></section>
 
-<section id="guidance" class="alt"><div class="wrap">
-  <h2>Safety guidance</h2>
-  <div class="two">
+
+
+<section id="guidance" class="section"><div class="container is-max-desktop content project-content">
+  <h2 class="title is-3 has-text-centered">Safety Guidance</h2>
+  <div>
     <div>
-      <p>A violation occurs when two aircraft are within 3&nbsp;NM horizontally <i>and</i> 1,000&nbsp;ft vertically.
+      <p>A violation occurs when two aircraft are within 3 NM horizontally <i>and</i> 1,000 ft vertically.
       SVR counts violating aircraft pair-time instances, Scene-SVR counts predicted scenes with at least one violation, and SVS
       also weights each violation by its severity.</p>
-      <p>Without guidance, MAIFuser&rsquo;s violation rates are similar to those of MAIFormer. Filtering samples after generation
+      <p>Without guidance, MAIFuser’s violation rates are similar to those of MAIFormer. Filtering samples after generation
       lowers Scene-SVR to 4.99%, because in the remaining scenes all 20 samples contain violations. Safety guidance
       reduces Scene-SVR to <b>0.24%</b>, while keeping the best point and multimodal accuracy. The same guidance also works for
       MotionDiffuser.</p>
     </div>
     <div>
-      <div class="tscroll"><table class="res "><thead><tr><th class="name">Model</th><th>SVR (%)</th><th>Scene-SVR (%)</th><th>SVS (%)</th></tr></thead><tbody><tr class="gt div"><td class="name">Ground truth</td><td>0.1387</td><td>8.94</td><td>0.00905</td></tr><tr><td class="name">Transformer</td><td>0.3173</td><td>14.41</td><td>0.03406</td></tr><tr><td class="name">FlightBERT++</td><td>0.2664</td><td>12.73</td><td>0.02822</td></tr><tr><td class="name">Social-LSTM</td><td>0.3556</td><td>27.88</td><td>0.04411</td></tr><tr><td class="name">Social-STGCNN</td><td>0.2935</td><td>13.56</td><td>0.03576</td></tr><tr><td class="name">AgentFormer</td><td>0.2513</td><td>12.19</td><td>0.02453</td></tr><tr><td class="name">MAIFormer</td><td>0.2167</td><td>10.46</td><td>0.01809</td></tr><tr class="div"><td class="name">MID</td><td>0.2460</td><td>12.71</td><td>0.03083</td></tr><tr><td class="name">MotionDiffuser <span class="tag">w/o guidance</span></td><td>0.2721</td><td>13.47</td><td>0.02700</td></tr><tr class="sub"><td class="name">+ post hoc filtering</td><td>0.0751</td><td>4.52</td><td>0.00398</td></tr><tr class="div"><td class="name">MotionDiffuser <span class="tag g">w/ guidance</span></td><td class="best">0.0017</td><td class="second">0.36</td><td class="second">0.00013</td></tr><tr class="ours"><td class="name">MAIFuser <span class="tag">w/o guidance</span></td><td>0.2231</td><td>10.52</td><td>0.01625</td></tr><tr class="sub"><td class="name">+ post hoc filtering</td><td>0.1038</td><td>4.99</td><td>0.00543</td></tr><tr class="ours"><td class="name">MAIFuser <span class="tag g">w/ guidance</span></td><td class="second">0.0019</td><td class="best">0.24</td><td class="best">0.00009</td></tr></tbody></table></div>
-      <div class="tnote">Separation metrics on the scene-level medoid. Post hoc filtering restricts medoid candidates to separation-compliant samples.</div>
+      <div class="results-table-wrap"><table class="results-table">
+<thead><tr>
+<th class="name">Model</th>
+<th>SVR (%)</th>
+<th>Scene-SVR (%)</th>
+<th>SVS (%)</th>
+</tr></thead>
+<tbody>
+<tr class="gt div">
+<td class="name">Ground truth</td>
+<td>0.1387</td>
+<td>8.94</td>
+<td>0.00905</td>
+</tr>
+<tr>
+<td class="name">Transformer</td>
+<td>0.3173</td>
+<td>14.41</td>
+<td>0.03406</td>
+</tr>
+<tr>
+<td class="name">FlightBERT++</td>
+<td>0.2664</td>
+<td>12.73</td>
+<td>0.02822</td>
+</tr>
+<tr>
+<td class="name">Social-LSTM</td>
+<td>0.3556</td>
+<td>27.88</td>
+<td>0.04411</td>
+</tr>
+<tr>
+<td class="name">Social-STGCNN</td>
+<td>0.2935</td>
+<td>13.56</td>
+<td>0.03576</td>
+</tr>
+<tr>
+<td class="name">AgentFormer</td>
+<td>0.2513</td>
+<td>12.19</td>
+<td>0.02453</td>
+</tr>
+<tr>
+<td class="name">MAIFormer</td>
+<td>0.2167</td>
+<td>10.46</td>
+<td>0.01809</td>
+</tr>
+<tr class="div">
+<td class="name">MID</td>
+<td>0.2460</td>
+<td>12.71</td>
+<td>0.03083</td>
+</tr>
+<tr>
+<td class="name">MotionDiffuser <span class="guidance-label">w/o guidance</span>
+</td>
+<td>0.2721</td>
+<td>13.47</td>
+<td>0.02700</td>
+</tr>
+<tr class="sub">
+<td class="name">+ post hoc filtering</td>
+<td>0.0751</td>
+<td>4.52</td>
+<td>0.00398</td>
+</tr>
+<tr class="div">
+<td class="name">MotionDiffuser <span class="guidance-label">w/ guidance</span>
+</td>
+<td class="best">0.0017</td>
+<td class="second">0.36</td>
+<td class="second">0.00013</td>
+</tr>
+<tr class="ours">
+<td class="name">MAIFuser <span class="guidance-label">w/o guidance</span>
+</td>
+<td>0.2231</td>
+<td>10.52</td>
+<td>0.01625</td>
+</tr>
+<tr class="sub">
+<td class="name">+ post hoc filtering</td>
+<td>0.1038</td>
+<td>4.99</td>
+<td>0.00543</td>
+</tr>
+<tr class="ours">
+<td class="name">MAIFuser <span class="guidance-label">w/ guidance</span>
+</td>
+<td class="second">0.0019</td>
+<td class="best">0.24</td>
+<td class="best">0.00009</td>
+</tr>
+</tbody>
+</table></div>
+      <div class="metric-note">Separation metrics on the scene-level medoid. Post hoc filtering restricts medoid candidates to separation-compliant samples.</div>
     </div>
   </div>
 
-  <figure><img src="static/images/guidance_results.png" alt="Guidance examples">
+  <figure class="project-figure"><img src="static/images/guidance_results.png" alt="Guidance examples" loading="lazy">
     <figcaption><b>Effect of safety guidance in two test scenes.</b> The recorded future trajectories satisfy the separation
     requirements in (a) and violate them in (b). In both cases, guidance removes the violations of the unguided prediction while
     staying close to the recorded trajectories; in (b) it reveals a separation-compliant alternative to what actually happened.</figcaption>
   </figure>
 
-  <div class="split">
-    <figure style="margin:0"><img src="static/images/kinematics.png" alt="Kinematic distributions"></figure>
+  <div>
     <div>
-      <h3 style="margin-top:0">Guided trajectories stay kinematically plausible</h3>
+      <h3 class="title is-4">Kinematic Plausibility</h3>
       <p>Guidance modifies noisy trajectories during denoising, which could affect properties that prediction errors do not capture.
       For aircraft moved by guidance, ground speed, turn rate, and vertical rate stay as close to recorded traffic as unguided
-      predictions. The 1-Wasserstein distances \(W_1\) to the recorded distributions are 1.25 vs. 1.80&nbsp;kt, 0.123 vs.
-      0.131&nbsp;deg/s, and 61.5 vs. 65.9&nbsp;ft/min with and without guidance.</p>
+      predictions. The 1-Wasserstein distances \(W_1\) to the recorded distributions are 1.25 vs. 1.80 kt, 0.123 vs.
+      0.131 deg/s, and 61.5 vs. 65.9 ft/min with and without guidance.</p>
     </div>
-  </div>
+  <figure class="project-figure"><img src="static/images/kinematics.png" alt="Kinematic distributions" loading="lazy"></figure>
+    </div>
 </div></section>
 
-<section id="attention"><div class="wrap">
-  <h2>What does MAIFuser attend to?</h2>
+
+
+<section id="attention" class="section"><div class="container is-max-desktop content project-content">
+  <h2 class="title is-3 has-text-centered">Agent Attention Analysis</h2>
   <p>Agent attention assigns one weight to each aircraft for a given query aircraft. Without supervision on interactions,
   MAIFuser attends most to nearby aircraft at similar altitudes and to aircraft that will come closer within the next
-  2&nbsp;minutes, consistent with how controllers assess potential conflicts from relative motion.</p>
-  <figure><img src="static/images/attention_analysis.png" alt="Agent attention analysis">
+  2 minutes, consistent with how controllers assess potential conflicts from relative motion.</p>
+  <figure class="project-figure"><img src="static/images/attention_analysis.png" alt="Agent attention analysis" loading="lazy">
     <figcaption><b>(a)</b> Attention of query aircraft A relative to uniform attention in four test scenes; B is the most attended
-    and C a comparison aircraft. <b>(b)&ndash;(d)</b> Relative attention by horizontal distance, by closing and opening pairs, and
-    by vertical separation. A pair is closing if its minimum horizontal distance over the next 2&nbsp;min of recorded flight is
-    more than 1&nbsp;NM below its current distance, and opening if it never falls below the current distance.</figcaption>
+    and C a comparison aircraft. <b>(b)–(d)</b> Relative attention by horizontal distance, by closing and opening pairs, and
+    by vertical separation. A pair is closing if its minimum horizontal distance over the next 2 min of recorded flight is
+    more than 1 NM below its current distance, and opening if it never falls below the current distance.</figcaption>
   </figure>
 </div></section>
 
-<section id="videos" class="alt"><div class="wrap">
-  <h2>Videos</h2>
-  <div class="vbar">
-    <p id="vdesc">2-min forecasts updated every 6&nbsp;s, compared with five baselines (recorded traffic, 10&times; speed).</p>
-    <div class="seg" id="vseg">
-      <button class="on" data-src="static/videos/prediction_20251115a.mp4" data-desc="2-min forecasts updated every 6&nbsp;s, compared with five baselines (recorded traffic, 10&times; speed).">Prediction</button>
-      <button data-src="static/videos/guidance_pair.mp4" data-desc="MAIFuser without (left) and with (right) safety guidance in two arrival flows: predicted losses of separation disappear.">Safety guidance</button>
-      <button data-src="static/videos/attention_20251209a.mp4" data-desc="Which aircraft each aircraft attends to as the traffic evolves.">Agent attention</button>
-    </div>
-  </div>
-  <div class="vids"><video id="vplayer" src="static/videos/prediction_20251115a.mp4" autoplay muted loop playsinline controls preload="metadata"></video></div>
-  <div class="yt"><iframe src="https://www.youtube.com/embed/UbwJKM7ex6s" title="MAIFuser video"
-    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
-</div></section>
 
-<section id="bibtex"><div class="wrap narrow">
-  <div class="bibhead"><h2>BibTeX</h2>
-    <button class="copy" type="button" id="copy-citation" aria-label="Copy BibTeX citation">Copy</button></div>
-  <p id="copy-status" class="sr" role="status"></p>
-<pre class="bib"><code id="citation">@misc{maifuser,
+
+<section class="section" id="BibTeX">
+  <div class="container is-max-desktop content">
+    <div class="citation-heading">
+      <h2 class="title">BibTeX</h2>
+      <button class="button is-small is-rounded" type="button" id="copy-citation" aria-label="Copy BibTeX citation">Copy</button>
+    </div>
+    <p id="copy-status" class="is-sr-only" role="status"></p>
+    <pre><code id="citation">@misc{maifuser,
   title={{MAIFuser}: Diffusion-Based Stochastic Multi-Agent Flight Trajectory Prediction with Safety Guidance},
   author={Yoon, Seokbin and Kim, Kyungmin and Zongo, Alex and Aziz, Arsyi and Kwon, Taejung and Lee, Keumjin and Wei, Peng},
   url={https://maifuser.github.io/}
 }</code></pre>
-</div></section>
+  </div>
+</section>
 
-<footer>&copy; 2026 the MAIFuser authors.</footer>
+
+<footer class="footer">
+  <div class="container">
+    <div class="content has-text-centered">
+      <a class="icon-link" href="https://github.com/seokbinyoon96/MAIFuser" aria-label="MAIFuser on GitHub">
+        <i class="fab fa-github"></i>
+      </a>
+    </div>
+    <div class="columns is-centered">
+      <div class="column is-8">
+        <div class="content">
+          <p>
+            This page was built from the <a
+              href="https://github.com/nerfies/nerfies.github.io">Nerfies project page template</a>,
+            licensed under a <a rel="license"
+                                 href="http://creativecommons.org/licenses/by-sa/4.0/">Creative
+            Commons Attribution-ShareAlike 4.0 International License</a>.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</footer>
 
 <script>
-document.querySelectorAll('#vseg button').forEach(b => b.addEventListener('click', () => {
-  b.parentNode.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
-  const v = document.getElementById('vplayer'); v.src = b.dataset.src; v.play();
-  document.getElementById('vdesc').innerHTML = b.dataset.desc;
-}));
-document.querySelectorAll('.tbar .seg button').forEach(b => b.addEventListener('click', () => {
-  b.parentNode.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
-  document.querySelectorAll('.tview').forEach(v => v.hidden = v.dataset.stat !== b.dataset.stat);
-}));
+document.querySelectorAll('.metric-tabs button').forEach(button => {
+  button.addEventListener('click', () => {
+    button.parentNode.querySelectorAll('button').forEach(item => {
+      const selected = item === button;
+      item.classList.toggle('is-link', selected);
+      item.classList.toggle('is-selected', selected);
+      item.setAttribute('aria-pressed', selected);
+    });
+    document.querySelectorAll('.tview').forEach(view => {
+      view.hidden = view.dataset.stat !== button.dataset.stat;
+    });
+  });
+});
 </script>
 <script src="assets/copy-citation.js"></script>
 </body>

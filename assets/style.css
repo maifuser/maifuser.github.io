@@ -1,0 +1,98 @@
+.project-name {
+  color: #31569b;
+  background-image: linear-gradient(105deg, #164780, #4b59a8 55%, #8254a0);
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.publication-title.title {
+  font-size: clamp(1.85rem, 4.25vw, 2.85rem);
+  line-height: 1.16;
+  text-wrap: balance;
+}
+@media (min-width: 920px) {
+  .title-line { display: block; }
+}
+.schools {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin: 1.5rem auto 1rem;
+}
+.schools a {
+  display: flex;
+  align-items: center;
+  gap: .85rem;
+  padding: 0 1.5rem;
+}
+.schools a + a {
+  border-left: 1px solid #dce1e7;
+}
+.schools img {
+  object-fit: contain;
+  object-position: right center;
+  width: 4rem;
+  height: 3rem;
+}
+.schools span {
+  color: #414a58;
+  font-size: 1rem;
+}
+.schools sup {
+  margin-right: .18rem;
+}
+@media (max-width: 700px) {
+  .schools {
+    flex-direction: column;
+    align-items: flex-start;
+    width: fit-content;
+    gap: .85rem;
+  }
+  .schools a { padding: 0; }
+  .schools a + a { border: 0; }
+  .schools img { width: 3.5rem; height: 2.65rem; }
+}
+@media (max-width: 1023px) {
+  .navbar-brand .navbar-burger {
+    display: grid;
+    place-items: center;
+    margin: auto;
+  }
+}
+
+.citation-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+}
+.citation-heading .title {
+  margin: 0;
+}
+
+/* Research content follows the original Bulma/Nerfies project-page layout. */
+.project-content { color: #363636; }
+.project-content p { line-height: 1.65; }
+.project-content .title.is-3 { margin-bottom: 1.3rem; }
+.project-content .title.is-4 { margin-top: 2rem; margin-bottom: .8rem; }
+.project-content .title.is-5 { margin-top: 1.3rem; margin-bottom: .5rem; }
+.project-content .project-figure { margin: 1.5rem 0; }
+.project-content .project-figure img { display: block; max-width: 100%; height: auto; margin: 0 auto .65rem; }
+.project-content .concept-figure { max-width: 720px; margin-left: auto; margin-right: auto; }
+.project-content figcaption { color: #65717a; text-align: center; font-size: .9rem; line-height: 1.5; font-style: normal; }
+.project-content .math-display { overflow-x: auto; margin: 1rem 0; }
+.project-content .metric-toolbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .75rem; margin: 1rem 0 .65rem; }
+.project-content .metric-toolbar .cap { font-weight: 600; }
+.project-content .metric-tabs { margin: 0; }
+.project-content .metric-tabs .button { margin-bottom: 0; }
+.project-content .results-table { font-size: .9rem; }
+.project-content .results-table th, .project-content .results-table td { padding: .55rem .75rem; }
+.project-content .results-table td.name { text-align: left; }
+.project-content .results-table .ours { background: #edf5fb; }
+.project-content .results-table td.best { background: #e3f3e0; font-weight: 700; }
+.project-content .results-table td.second { text-decoration: underline; text-underline-offset: 3px; }
+.project-content .results-table .gt { color: #717981; font-style: italic; }
+.project-content .results-table .sub td.name { padding-left: 1.5rem; color: #717981; }
+.project-content .guidance-label { color: #687078; font-size: .85em; }
+.project-content [hidden] { display: none !important; }
+.project-content .method-details { margin: 1.2rem 0; }
