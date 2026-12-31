@@ -121,7 +121,7 @@
 </div>
     <div>
 <h3 class="title is-5">Velocity Field Decoder</h3>
-      <p>The decoder first predicts clean future trajectories, from which the conditional velocity field is derived.</p>
+      <p>Since clean trajectories are assumed to lie on a low-dimensional manifold, the decoder predicts them directly rather than noise or velocity. The conditional velocity field is derived from these predictions, while training uses a velocity-based flow matching loss.</p>
 </div>
   </div>
 
