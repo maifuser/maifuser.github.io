@@ -22,7 +22,7 @@
 
 
 
-  <link rel="stylesheet" href="assets/style.css?v=research-layout-4">
+  <link rel="stylesheet" href="assets/style.css?v=research-layout-5">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
@@ -70,7 +70,6 @@
   <a href="https://kau.ac.kr/english/index/main.php"><img src="assets/kau-emblem.svg" alt=""><span><sup>2</sup>Korea Aerospace University</span></a>
 </div>
 <div class="column has-text-centered"><div class="publication-links">
-  <span class="link-block"><button disabled class="button is-normal is-rounded is-dark"><span class="icon"><i class="fas fa-file-pdf"></i></span><span>Paper (coming soon)</span></button></span>
   <span class="link-block"><button type="button" disabled class="button is-normal is-rounded is-dark"><span class="icon" aria-hidden="true"><img src="assets/arxiv.svg" width="16" height="16" alt=""></span><span>arXiv (coming soon)</span></button></span>
   <span class="link-block"><a href="https://github.com/seokbinyoon96/MAIFuser" class="external-link button is-normal is-rounded is-dark"><span class="icon"><i class="fab fa-github"></i></span><span>Code</span></a></span>
   <span class="link-block"><a href="https://youtu.be/UbwJKM7ex6s" class="external-link button is-normal is-rounded is-dark"><span class="icon"><i class="fab fa-youtube"></i></span><span>Video</span></a></span>
@@ -79,11 +78,11 @@
 <section class="hero teaser">
   <div class="hero-body">
     <div class="container is-max-desktop">
-      <div class="content project-content has-text-centered">
+      <div class="content project-content concept-intro">
         <figure class="project-figure concept-figure">
           <img src="static/images/concept.png" alt="Conventional prediction versus MAIFuser">
         </figure>
-        <p class="has-text-justified"><strong>TL;DR:</strong> MAIFuser combines stochastic multi-agent flight trajectory prediction with inference-time safety guidance in terminal airspace. By jointly modeling multimodal future trajectories, the same trained model can help air traffic controllers anticipate potential conflicts and explore alternative future traffic scenarios that favor safe separation, without retraining.</p>
+        <p class="concept-summary"><strong>TL;DR:</strong> MAIFuser combines stochastic multi-agent flight trajectory prediction with inference-time safety guidance in terminal airspace. By jointly modeling multimodal future trajectories, the same trained model can help air traffic controllers anticipate potential conflicts and explore alternative future traffic scenarios that favor safe separation, without retraining.</p>
       </div>
     </div>
   </div>
@@ -106,7 +105,7 @@
 
 
 <section id="method" class="section"><div class="container is-max-desktop content project-content">
-  <h2 class="title is-3 has-text-centered">Method</h2>
+  <h2 class="title is-3 has-text-centered">Technical Approach</h2>
   <p>MAIFuser builds on the Multi-Agent Inverted Transformer (MAIFormer) to learn the joint distribution of future flight trajectories through conditional flow matching. Future traffic scenes are generated from Gaussian noise by integrating the learned velocity field.</p>
   <figure class="project-figure"><img src="static/images/overview.png" alt="MAIFuser overview" loading="lazy">
     <figcaption>Overview of MAIFuser. The model learns a velocity field conditioned on diffusion time and assigned runways (left). Future scenes are generated through ODE integration (top right), with optional gradient-based safety guidance during denoising (bottom right).</figcaption>
@@ -118,7 +117,7 @@
 </div>
     <div>
 <h3 class="title is-5">Hierarchical, Bidirectional Attention</h3>
-      <p>Masked multivariate attention enables bidirectional information exchange within each aircraft. Agent attention operates on compact agent tokens to model inter-aircraft interactions.</p>
+      <p>MAIFuser models dependencies at two levels: masked multivariate attention (MMA) captures intra-aircraft dependencies, while agent attention (AA) captures inter-aircraft interactions. MMA enables bidirectional exchange between observed and noisy future trajectory tokens during denoising.</p>
 </div>
     <div>
 <h3 class="title is-5">Clean-Trajectory Decoder</h3>
@@ -126,23 +125,20 @@
 </div>
   </div>
 
-  <div id="guidance-method" class="research-split guidance-method">
-    <div>
-      <h3 class="title is-4">Inference-Time Safety Guidance</h3>
-      <p>Safety guidance steers sampling toward separation-compliant scenarios. A differentiable separation energy penalizes aircraft pairs that violate both the adopted horizontal (3 NM) and vertical (1,000 ft) minima.</p>
-      <div class="math-display">$$\begin{aligned}E_{ij}(s)={}&amp;\left[\max\left(0,1-\frac{d_{ij}^{\mathrm{hor}}(s)}{D_{\mathrm{hor}}}\right)\right]^2\\&amp;\times\left[\max\left(0,1-\frac{d_{ij}^{\mathrm{ver}}(s)}{D_{\mathrm{ver}}}\right)\right]^2\end{aligned}$$</div>
-      <p>At each guided ODE step:</p>
-      <ol class="steps">
-        <li>Predict the clean future scene.</li>
-        <li>Compute the gradient of the separation energy with respect to the noisy scene.</li>
-        <li>Correct the noisy scene with the normalized gradient.</li>
-        <li>Recompute the velocity field and take an Euler step.</li>
-      </ol>
-      <p>Guidance changes sampling without retraining the model. Guided samples explore alternative futures, rather than estimate conflict probabilities under the original predictive distribution.</p>
+  <div id="guidance-method" class="guidance-method">
+    <h3 class="title is-4">Inference-Time Safety Guidance</h3>
+    <p>Safety guidance steers sampling toward separation-compliant scenarios using a differentiable energy that penalizes aircraft pairs violating both the adopted horizontal (3 NM) and vertical (1,000 ft) minima.</p>
+    <div class="research-split guidance-layout">
+      <div>
+        <div class="math-display">$$E_{ij}(s)=\Big[\max\!\Big(0,1-\tfrac{d_{ij}^{\mathrm{hor}}(s)}{D_{\mathrm{hor}}}\Big)\Big]^2\Big[\max\!\Big(0,1-\tfrac{d_{ij}^{\mathrm{ver}}(s)}{D_{\mathrm{ver}}}\Big)\Big]^2$$</div>
+        <p>At each guided ODE step, MAIFuser predicts the clean future scene, computes the gradient of the separation energy with respect to the noisy scene, and corrects the noisy scene using the normalized gradient. The velocity field is then recomputed for the Euler update.</p>
+        <p>Guidance modifies sampling without retraining, allowing the same model to explore separation-compliant alternatives rather than estimate conflict probabilities under the original distribution.</p>
+      </div>
+      <figure class="project-figure">
+        <img src="static/images/guidance_example.png" alt="Safety guidance step" loading="lazy">
+        <figcaption>One guided denoising step: prediction, energy gradient, guidance, and Euler update.</figcaption>
+      </figure>
     </div>
-    <figure class="project-figure"><img src="static/images/guidance_example.png" alt="Safety guidance step" loading="lazy">
-      <figcaption>A single guided denoising step: clean trajectory prediction, separation energy gradient, guided correction, and Euler integration.</figcaption>
-    </figure>
   </div>
 </div></section>
 
@@ -637,13 +633,22 @@
 
 <section id="attention" class="section"><div class="container is-max-desktop content project-content">
   <h2 class="title is-3 has-text-centered">Agent Attention Analysis</h2>
-  <p>Agent attention weights are averaged across ODE steps, generated samples, and attention heads. MAIFuser assigns greater attention to nearby aircraft at similar altitudes and to closing rather than opening aircraft, suggesting that it captures relative motion beyond spatial proximity without explicit supervision on inter-aircraft interactions.</p>
+  <p>Agent attention weights are averaged across ODE steps, generated samples, and attention heads. In representative scenes, aircraft converging horizontally or vertically can receive greater attention than spatially closer aircraft, suggesting that MAIFuser captures relative motion beyond proximity alone. Relative attention generally exceeds uniform attention within 10 NM, and deeper layers retain greater attention to distant aircraft. Closing aircraft consistently receive greater attention than opening aircraft across all distance ranges, while among pairs within 10 NM, attention is highest for those vertically separated by less than 1,000 ft. These patterns emerge without explicit supervision on inter-aircraft interactions.</p>
   <figure class="project-figure"><img src="static/images/attention_analysis.png" alt="Agent attention analysis" loading="lazy">
     <figcaption>(a) Relative attention assigned by query aircraft A in four representative scenes; B and C denote the most attended and comparison aircraft. (b–d) Relative attention by horizontal distance, closing and opening conditions, and vertical separation. Closing pairs approach more than 1 NM closer over the next 2 minutes of recorded flight; opening pairs never approach closer than their current distance.</figcaption>
   </figure>
 </div></section>
 
 
+
+<section class="section" id="video">
+  <div class="container is-max-desktop content project-content">
+    <h2 class="title is-3 has-text-centered">Video</h2>
+    <div class="project-video">
+      <iframe src="https://www.youtube.com/embed/UbwJKM7ex6s" title="MAIFuser: Flight Trajectory Prediction, Safety Guidance, and Agent Attention" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+    </div>
+  </div>
+</section>
 
 <section class="section" id="BibTeX">
   <div class="container is-max-desktop content">
